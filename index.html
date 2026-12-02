@@ -69,8 +69,17 @@
       min-height: 100svh;
       padding: 1.75rem 1.25rem 2.5rem;
       gap: 1.25rem;
-      align-content: start;
+      align-content: center;
     }
+    /* the text stays folded away until the bouquet has finished, then opens up above and below it */
+    header, .rail {
+      overflow: hidden;
+      transition: max-height 1.4s var(--ease-out);
+    }
+    header { max-height: 40rem; }
+    .rail { max-height: 60rem; }
+    body:not(.revealed) header,
+    body:not(.revealed) .rail { max-height: 0; }
     header { text-align: center; }
     header .lead, header .note { margin-left: auto; margin-right: auto; }
     header .lead { margin-top: 1.1rem; }
@@ -106,7 +115,7 @@
     text-transform: uppercase;
     color: var(--text-faint);
     opacity: 0;
-    animation: fade 1.2s ease 2.8s forwards;
+    animation: fade 1.2s ease 1.2s forwards;
   }
   .m-close {
     display: none;
@@ -141,12 +150,19 @@
   }
   h1 .line > span {
     display: block;
-    transform: translateY(105%);
+    transform: translateY(150%);
     animation: rise .95s var(--ease-out) forwards;
   }
-  h1 .line:nth-child(1) > span { animation-delay: 2.05s; }
-  h1 .line:nth-child(2) > span { animation-delay: 2.18s; }
-  h1 .line:nth-child(3) > span { animation-delay: 2.31s; }
+  h1 .line:nth-child(1) > span { animation-delay: .15s; }
+  h1 .line:nth-child(2) > span { animation-delay: .28s; }
+  h1 .line:nth-child(3) > span { animation-delay: .41s; }
+
+  /* the bouquet comes first: all text waits, frozen, until the page adds .revealed */
+  body:not(.revealed) h1 .line > span,
+  body:not(.revealed) .lead,
+  body:not(.revealed) .note,
+  body:not(.revealed) .rail,
+  body:not(.revealed) .tap-hint { animation-play-state: paused; }
 
   #recipient {
     font-style: italic;
@@ -162,7 +178,7 @@
     margin: 1.8rem 0 0;
     max-width: 26ch;
     opacity: 0;
-    animation: fade 1.1s ease 2.45s forwards;
+    animation: fade 1.1s ease .7s forwards;
   }
 
   .note {
@@ -171,7 +187,7 @@
     color: var(--text-soft);
     font-size: 1.02rem;
     opacity: 0;
-    animation: fade 1.2s ease 2.5s forwards;
+    animation: fade 1.2s ease .85s forwards;
   }
 
   /* ---------- stage ---------- */
@@ -272,7 +288,7 @@
   /* ---------- rail ---------- */
   .rail {
     opacity: 0;
-    animation: fade 1.2s ease 2.6s forwards;
+    animation: fade 1.2s ease 1s forwards;
   }
   .rail h2 {
     font-family: var(--font-util);
@@ -904,6 +920,11 @@
     });
     f.addEventListener("click", () => select(f.dataset.kind));
   });
+
+  /* ---------------- the text appears once the bouquet is done (or on a tap) ---------------- */
+  const reveal = () => document.body.classList.add("revealed");
+  setTimeout(reveal, reduced ? 0 : 3000);
+  stage.addEventListener("click", reveal);
 
   /* ---------------- drifting petals ---------------- */
   const PETAL_TINTS = [hsl(338, 68, 72), hsl(345, 60, 84), hsl(24, 85, 78), hsl(335, 55, 80), hsl(330, 40, 90)];
