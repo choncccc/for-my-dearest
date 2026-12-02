@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title> <3 </title>
+<style>
+  :root {
+    /* A blush-white florist's table in morning light. */
+    --ink:        #FCF1F4;
+    --ink-deep:   #F6E2E8;
+    --panel:      #FFFFFF;
+    --line:       #EBCFD8;
+    --text:       #3A2230;
+    --text-soft:  #6E4F5E;
+    --text-faint: #8A6878;
+    --gilt:       #A8742F;
+    --rose:       #D2587A;
+    --leaf:       #5F8E6C;
+
+    --font-display: "Didot", "Bodoni MT", "Hoefler Text", "Playfair Display", Garamond, Georgia, serif;
+    --font-body: Candara, Optima, "Gill Sans MT", "Segoe UI", system-ui, sans-serif;
+    --font-util: "Cascadia Code", Consolas, ui-monospace, monospace;
+
+    --ease-back: cubic-bezier(.34, 1.56, .64, 1);
+    --ease-out: cubic-bezier(.2, .7, .3, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(120% 90% at 50% 38%, #FFFFFF 0%, var(--ink) 46%, var(--ink-deep) 100%);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- layout ---------- */
+  .sheet {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3rem);
+    align-content: center;
+  }
+  @media (min-width: 1000px) {
+    .sheet {
+      grid-template-columns: minmax(270px, 22rem) minmax(0, 1.5fr) minmax(250px, 20rem);
+      align-items: center;
+      gap: clamp(1.5rem, 3vw, 3.5rem);
+    }
+  }
+
+  /* ---------- phones and tablets ---------- */
+  @media (max-width: 999px) {
+    .sheet {
+      min-height: 100svh;
+      padding: 1.75rem 1.25rem 2.5rem;
+      gap: 1.25rem;
+      align-content: start;
+    }
+    header { text-align: center; }
+    header .lead, header .note { margin-left: auto; margin-right: auto; }
+    header .lead { margin-top: 1.1rem; }
+    .stage svg#bouquet { max-height: 72svh; }
+    .sheet .tap-hint { display: block; }
+    .rail { margin-top: .5rem; }
+
+    /* the meaning card slides up from the bottom of the screen when a flower is tapped */
+    .rail .meaning {
+      position: fixed;
+      z-index: 10;
+      left: 0; right: 0;
+      bottom: max(.75rem, env(safe-area-inset-bottom));
+      width: min(30rem, calc(100% - 1.5rem));
+      margin: 0 auto;
+      min-height: 0;
+      padding-right: 3rem;
+      transform: translateY(calc(100% + 2rem));
+      transition: transform .4s var(--ease-out);
+      box-shadow: 0 14px 40px -10px rgba(160,80,110,.45);
+    }
+    .rail .meaning.has { transform: none; }
+    .meaning .m-close { display: grid; }
+  }
+
+  .tap-hint {
+    display: none;
+    margin: -.5rem 0 0;
+    text-align: center;
+    font-family: var(--font-util);
+    font-size: .66rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    opacity: 0;
+    animation: fade 1.2s ease 2.8s forwards;
+  }
+  .m-close {
+    display: none;
+    place-items: center;
+    position: absolute;
+    top: .5rem; right: .5rem;
+    width: 2.25rem; height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(210,88,122,.08);
+    color: var(--text-soft);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* ---------- masthead ---------- */
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.7rem, 6.4vw, 4.6rem);
+    line-height: .95;
+    letter-spacing: -.02em;
+    margin: 0;
+  }
+  /* extra room below and right so the descenders and italic tails of "yyyy" aren't clipped */
+  h1 .line {
+    display: block;
+    overflow: hidden;
+    padding: 0 .15em .24em 0;
+    margin-bottom: -.18em;
+  }
+  h1 .line > span {
+    display: block;
+    transform: translateY(105%);
+    animation: rise .95s var(--ease-out) forwards;
+  }
+  h1 .line:nth-child(1) > span { animation-delay: 2.05s; }
+  h1 .line:nth-child(2) > span { animation-delay: 2.18s; }
+  h1 .line:nth-child(3) > span { animation-delay: 2.31s; }
+
+  #recipient {
+    font-style: italic;
+    color: var(--rose);
+  }
+
+  .lead {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+    font-style: italic;
+    line-height: 1.35;
+    color: var(--text);
+    margin: 1.8rem 0 0;
+    max-width: 26ch;
+    opacity: 0;
+    animation: fade 1.1s ease 2.45s forwards;
+  }
+
+  .note {
+    margin: 1.2rem 0 0;
+    max-width: 34ch;
+    color: var(--text-soft);
+    font-size: 1.02rem;
+    opacity: 0;
+    animation: fade 1.2s ease 2.5s forwards;
+  }
+
+  /* ---------- stage ---------- */
+  .stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .stage svg {
+    width: 100%;
+    max-width: 700px;
+    height: auto;
+    max-height: 86vh;
+    overflow: visible;
+    display: block;
+  }
+  .glow {
+    position: absolute;
+    inset: 4% 6% 22%;
+    background: radial-gradient(closest-side, rgba(255,182,200,.45), rgba(255,182,200,0) 72%);
+    filter: blur(28px);
+    pointer-events: none;
+    opacity: 0;
+    animation: fade 2.5s ease .3s forwards;
+  }
+
+  /* stems draw on, heads pop, whole stem sways */
+  .stem-group {
+    transform-box: view-box;
+    animation: sway var(--sway, 7s) ease-in-out var(--d) infinite alternate;
+  }
+  .stem-path {
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+    animation: draw .85s var(--ease-out) var(--d) forwards;
+  }
+  .head {
+    transform-box: view-box;
+    scale: 0;
+    animation:
+      pop .8s var(--ease-back) calc(var(--d) + .45s) forwards,
+      bob 6s ease-in-out calc(var(--d) + 1.2s) infinite alternate;
+  }
+  .flower { transition: opacity .45s ease; }
+  .flower .head { transition: filter .35s ease; }
+  .stage.focused .flower:not(.lit) { opacity: .22; }
+  .flower.lit .head { filter: drop-shadow(0 0 14px rgba(210,88,122,.45)); }
+
+  .wrap-back {
+    transform-box: view-box;
+    transform-origin: 400px 700px;
+    scale: 0;
+    animation: pop 1.1s var(--ease-out) .15s forwards;
+  }
+  .greens {
+    opacity: 0;
+    animation: fade 1s ease .7s forwards;
+  }
+  .wrap-paper {
+    transform-box: view-box;
+    transform-origin: 400px 890px;
+    scale: 1 0;
+    animation: unfold 1.1s var(--ease-out) .25s forwards;
+  }
+  .ribbon {
+    transform-box: view-box;
+    transform-origin: 400px 706px;
+    scale: 0;
+    animation: pop .9s var(--ease-back) 1.15s forwards;
+  }
+  .ribbon-tail {
+    transform-box: view-box;
+    transform-origin: 400px 706px;
+    animation: flutter 5.5s ease-in-out 2s infinite alternate;
+  }
+
+  .label {
+    position: absolute;
+    transform: translate(-50%, -140%);
+    background: rgba(255,255,255,.95);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: .3rem .6rem;
+    font-family: var(--font-util);
+    font-size: .64rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s ease;
+    box-shadow: 0 4px 14px rgba(160,80,110,.12);
+  }
+  .label.on { opacity: 1; }
+
+  /* ---------- rail ---------- */
+  .rail {
+    opacity: 0;
+    animation: fade 1.2s ease 2.6s forwards;
+  }
+  .rail h2 {
+    font-family: var(--font-util);
+    font-size: .68rem;
+    letter-spacing: .26em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 400;
+    margin: 0 0 1rem;
+  }
+  .entries { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .entries li { border-bottom: 1px solid var(--line); }
+  .entry {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: .6rem;
+    background: none;
+    border: 0;
+    padding: .7rem .2rem;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color .25s, padding-left .25s, box-shadow .25s;
+  }
+  .entry:hover, .entry:focus-visible { background: rgba(210,88,122,.07); padding-left: .6rem; }
+  .entry:focus-visible { outline: 1px solid var(--rose); outline-offset: -1px; }
+  .entry[aria-pressed="true"] {
+    background: rgba(210,88,122,.11);
+    padding-left: .6rem;
+    box-shadow: inset 2px 0 0 var(--rose);
+  }
+  .entry .latin {
+    display: block;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.06rem;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .entry .common {
+    display: block;
+    font-size: .78rem;
+    letter-spacing: .04em;
+    color: var(--text-faint);
+  }
+  .entry .count {
+    font-family: var(--font-util);
+    font-size: .74rem;
+    color: var(--gilt);
+    font-variant-numeric: tabular-nums;
+  }
+  .swatch {
+    display: inline-block;
+    width: .55rem; height: .55rem;
+    border-radius: 50%;
+    margin-right: .45rem;
+    vertical-align: middle;
+    background: var(--sw);
+    box-shadow: 0 0 0 1px rgba(58,34,48,.18);
+  }
+
+  /* ---------- meaning card ---------- */
+  .meaning {
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.2rem 1.2rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    box-shadow: 0 10px 30px -14px rgba(160,80,110,.35);
+    min-height: 10.5rem;
+  }
+  .meaning .m-kicker {
+    margin: 0;
+    font-family: var(--font-util);
+    font-size: .64rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+  .meaning .m-name {
+    margin: .35rem 0 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .meaning .m-text {
+    margin: .5rem 0 0;
+    color: var(--text-soft);
+    font-size: .98rem;
+    line-height: 1.55;
+  }
+  .meaning.swap > * { animation: settle .45s var(--ease-out); }
+
+  /* ---------- ambient petals ---------- */
+  .petal-field {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .drift { position: absolute; top: -8vh; animation: fall linear infinite; }
+  .drift > i {
+    display: block;
+    border-radius: 100% 0 100% 0;
+    animation: waft ease-in-out infinite alternate;
+  }
+  .burst {
+    position: fixed;
+    z-index: 5;
+    border-radius: 100% 0 100% 0;
+    pointer-events: none;
+  }
+
+  /* ---------- keyframes ---------- */
+  @keyframes rise  { to { transform: translateY(0); } }
+  @keyframes fade  { to { opacity: 1; } }
+  @keyframes draw  { to { stroke-dashoffset: 0; } }
+  @keyframes pop   { to { scale: 1; } }
+  @keyframes unfold{ to { scale: 1 1; } }
+  @keyframes sway  { from { rotate: -.9deg; } to { rotate: .9deg; } }
+  @keyframes bob   { from { translate: 0 2px; } to { translate: 0 -5px; } }
+  @keyframes flutter { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
+  @keyframes fall  { to { transform: translateY(118vh) rotate(var(--spin)); } }
+  @keyframes waft  { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+  @keyframes settle { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+    h1 .line > span { transform: none; }
+    .petal-field { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="petal-field" id="petals" aria-hidden="true"></div>
+
+<main class="sheet">
+
+  <header>
+    <h1>
+      <span class="line"><span>For my</span></span>
+      <span class="line"><span>dearest</span></span>
+      <span class="line"><span id="recipient">Allyyyy</span></span>
+    </h1>
+    <p class="lead">I love you!</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="glow"></div>
+    <svg id="bouquet" viewBox="0 0 800 900" role="img" aria-labelledby="bqtitle">
+      <title id="bqtitle">An animated bouquet of white Casablanca lilies with eucalyptus, baby's breath and waxflower, gathered in a dome, wrapped in blush paper and tied with a rose ribbon</title>
+    </svg>
+    <div class="label" id="label"></div>
+  </div>
+  <p class="tap-hint">Tap a flower to see what it means</p>
+
+  <aside class="rail">
+    <h2>What's in it</h2>
+    <ul class="entries" id="legend"></ul>
+
+    <div class="meaning" id="meaning" aria-live="polite">
+      <button class="m-close" id="m-close" type="button" aria-label="Close">&times;</button>
+      <p class="m-kicker" id="m-kicker">Flower meanings</p>
+      <p class="m-name" id="m-name">Tap a flower</p>
+      <p class="m-text" id="m-text">Pick any bloom in the bouquet, or a name above, to see what it means.</p>
+    </div>
+  </aside>
+
+</main>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("bouquet");
+  const stage = document.getElementById("stage");
+  const labelEl = document.getElementById("label");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const el = (n, a = {}) => {
+    const node = document.createElementNS(NS, n);
+    for (const k in a) node.setAttribute(k, a[k]);
+    return node;
+  };
+  const hsl = (h, s, l, a = 1) => `hsl(${h} ${s}% ${l}% / ${a})`;
+
+  // deterministic randomness, so the arrangement is the same every visit
+  let seed = 20260815;
+  const rnd = () => {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const between = (a, b) => a + rnd() * (b - a);
+
+  /* ---------------- species ---------------- */
+  const SPECIES = {
+    stargazer: {
+      latin: "Lilium ‘Stargazer’", common: "Stargazer lily",
+      swatch: hsl(338, 68, 62),
+      words: "Ambition · Success",
+      meaning: "Named for the way it turns its face up to the sky. It stands for ambition and success: reaching for the thing you've worked so hard for.",
+      look: {
+        outer: { edge: hsl(340, 55, 91), heart: hsl(338, 68, 63) },
+        inner: { edge: hsl(340, 55, 94), heart: hsl(336, 72, 58) },
+        stroke: hsl(338, 40, 72, .8), rib: hsl(336, 60, 82, .85),
+        spots: hsl(340, 70, 38), throat: hsl(80, 40, 80),
+        filament: hsl(90, 30, 72), anther: hsl(18, 60, 36), stigma: hsl(100, 30, 50)
+      }
+    },
+    casablanca: {
+      latin: "Lilium ‘Casablanca’", common: "White lily",
+      swatch: hsl(50, 40, 97),
+      words: "Devotion · Sincerity",
+      meaning: "The white lily means purity, sincerity and devotion: a quiet, steady kind of love that doesn't need to be loud to be true.",
+      look: {
+        outer: { edge: hsl(45, 40, 98), heart: hsl(60, 35, 95) },
+        inner: { edge: hsl(45, 45, 99), heart: hsl(58, 40, 96) },
+        stroke: hsl(330, 18, 78), rib: hsl(80, 30, 82),
+        spots: null, throat: hsl(85, 45, 80),
+        filament: hsl(90, 30, 76), anther: hsl(28, 65, 46), stigma: hsl(100, 30, 52)
+      }
+    },
+    asiatic: {
+      latin: "Lilium Asiatic hybrid", common: "Peach Asiatic lily",
+      swatch: hsl(22, 85, 70),
+      words: "Confidence · Joy",
+      meaning: "Warm-toned lilies stand for confidence, joy and enthusiasm: the bright kind of energy you bring into every room.",
+      look: {
+        outer: { edge: hsl(30, 90, 85), heart: hsl(22, 85, 70) },
+        inner: { edge: hsl(30, 90, 87), heart: hsl(20, 85, 66) },
+        stroke: hsl(20, 50, 64, .7), rib: hsl(30, 80, 88, .9),
+        spots: hsl(15, 60, 40), throat: hsl(42, 80, 78),
+        filament: hsl(40, 60, 76), anther: hsl(15, 55, 34), stigma: hsl(20, 40, 48)
+      }
+    },
+    eucalyptus: {
+      latin: "Eucalyptus cinerea", common: "Silver dollar eucalyptus",
+      swatch: hsl(150, 18, 58),
+      words: "Protection · Calm",
+      meaning: "Eucalyptus stands for protection and healing. Something to keep you calm, steady and safe."
+    },
+    gypsophila: {
+      latin: "Gypsophila paniculata", common: "Baby's breath",
+      swatch: hsl(300, 24, 92),
+      words: "Everlasting love",
+      meaning: "Baby's breath means everlasting love and innocence: the little things that make everything around them look better."
+    },
+    waxflower: {
+      latin: "Chamelaucium uncinatum", common: "Waxflower",
+      swatch: hsl(335, 55, 80),
+      words: "Lasting love · Success",
+      meaning: "Waxflower stands for lasting love and success, and its tiny blooms hold on for weeks after they're cut."
+    }
+  };
+
+  /* ---------------- lily heads (all centred on 0,0) ---------------- */
+  const petalPath = (L, w) =>
+    `M 0 0 C ${L * 0.28} ${-w}, ${L * 0.72} ${-w * 0.9}, ${L} 0 ` +
+    `C ${L * 0.72} ${w * 0.9}, ${L * 0.28} ${w}, 0 0 Z`;
+
+  function lily(r, v) {
+    const g = el("g", { transform: `rotate(${between(0, 60)})` });
+
+    const whorl = (offset, L, w, layer) => {
+      for (let i = 0; i < 3; i++) {
+        const a = offset + i * 120 + between(-7, 7);
+        const p = el("g", { transform: `rotate(${a})` });
+        p.appendChild(el("path", { d: petalPath(L, w), fill: layer.edge, stroke: v.stroke, "stroke-width": 1 }));
+        p.appendChild(el("path", { d: petalPath(L * 0.84, w * 0.55), fill: layer.heart }));
+        p.appendChild(el("path", {
+          d: `M ${L * 0.12} 0 Q ${L * 0.5} ${w * 0.1} ${L * 0.9} 0`,
+          fill: "none", stroke: v.rib, "stroke-width": 1.1, "stroke-linecap": "round"
+        }));
+        if (v.spots) {
+          for (let k = 0; k < 6; k++) {
+            p.appendChild(el("circle", {
+              cx: between(L * 0.14, L * 0.5), cy: between(-w * 0.28, w * 0.28),
+              r: between(1, 2.1) * r / 50, fill: v.spots
+            }));
+          }
+        }
+        g.appendChild(p);
+      }
+    };
+    whorl(0, r, r * 0.38, v.outer);       // outer tepals
+    whorl(60, r * 0.94, r * 0.44, v.inner); // inner tepals
+
+    g.appendChild(el("circle", { r: r * 0.17, fill: v.throat }));
+
+    // six stamens with rusty anthers
+    for (let i = 0; i < 6; i++) {
+      const a = (i * 60 + 30 + between(-10, 10)) * Math.PI / 180;
+      const d = r * between(0.46, 0.6);
+      const x = Math.cos(a) * d, y = Math.sin(a) * d;
+      g.appendChild(el("path", {
+        d: `M 0 0 Q ${x * 0.5 + y * 0.12} ${y * 0.5 - x * 0.12} ${x} ${y}`,
+        fill: "none", stroke: v.filament, "stroke-width": 1.2
+      }));
+      g.appendChild(el("ellipse", {
+        cx: x, cy: y, rx: r * 0.075, ry: r * 0.03, fill: v.anther,
+        transform: `rotate(${a * 180 / Math.PI + 90} ${x} ${y})`
+      }));
+    }
+    // pistil
+    g.appendChild(el("line", {
+      x1: 0, y1: 0, x2: r * 0.08, y2: -r * 0.42,
+      stroke: v.filament, "stroke-width": 1.8, "stroke-linecap": "round"
+    }));
+    g.appendChild(el("circle", { cx: r * 0.08, cy: -r * 0.42, r: r * 0.05, fill: v.stigma }));
+    return g;
+  }
+
+  /* ---------------- fillers ---------------- */
+  function eucalyptus(scale) {
+    const len = 150 * scale;
+    const g = el("g", { transform: `translate(0 ${-len * 0.55})` });
+    g.appendChild(el("path", {
+      d: `M 0 ${len * 0.55} Q ${-14 * scale} ${-len * 0.1} ${6 * scale} ${-len * 0.5}`,
+      fill: "none", stroke: hsl(150, 16, 40), "stroke-width": 2.4 * scale,
+      "stroke-linecap": "round"
+    }));
+    for (let i = 0; i < 7; i++) {
+      const t = i / 6;
+      const y = len * 0.55 - t * len * 1.02;
+      const x = (-14 * scale) * (1 - t) * t * 4 + t * 6 * scale;
+      const s = (1 - t * 0.45) * scale;
+      [-1, 1].forEach(side => {
+        g.appendChild(el("ellipse", {
+          cx: x + side * 15 * s, cy: y, rx: 13 * s, ry: 11 * s,
+          fill: hsl(150, 18, 56 + side * 5),
+          stroke: hsl(150, 14, 40, .6), "stroke-width": 1
+        }));
+      });
+    }
+    return g;
+  }
+
+  function gypsophila(scale) {
+    const g = el("g", { transform: `translate(0 ${-28 * scale})` });
+    for (let i = 0; i < 9; i++) {
+      const a = (-150 + i * 15 + between(-8, 8)) * Math.PI / 180;
+      const L = between(34, 62) * scale;
+      const x = Math.cos(a) * L, y = Math.sin(a) * L;
+      g.appendChild(el("path", {
+        d: `M 0 ${28 * scale} Q ${x * 0.4} ${y * 0.5} ${x} ${y}`,
+        fill: "none", stroke: hsl(150, 14, 42), "stroke-width": 1.2 * scale
+      }));
+      g.appendChild(el("circle", {
+        cx: x, cy: y, r: between(3.4, 5.2) * scale, fill: hsl(300, 22, 97),
+        stroke: hsl(320, 16, 80), "stroke-width": .8
+      }));
+      g.appendChild(el("circle", {
+        cx: x * 0.62, cy: y * 0.62 + 6 * scale, r: between(2.4, 3.6) * scale, fill: hsl(300, 20, 93),
+        stroke: hsl(320, 16, 80), "stroke-width": .8
+      }));
+    }
+    return g;
+  }
+
+  function waxflower(scale) {
+    const g = el("g", { transform: `translate(0 ${-26 * scale})` });
+    for (let i = 0; i < 7; i++) {
+      const a = (-160 + i * 23 + between(-8, 8)) * Math.PI / 180;
+      const L = between(30, 56) * scale;
+      const x = Math.cos(a) * L, y = Math.sin(a) * L;
+      g.appendChild(el("path", {
+        d: `M 0 ${26 * scale} Q ${x * 0.4} ${y * 0.5} ${x} ${y}`,
+        fill: "none", stroke: hsl(140, 22, 40), "stroke-width": 1.3 * scale
+      }));
+      const fr = between(5, 7) * scale;
+      for (let k = 0; k < 5; k++) {
+        const b = (k * 72 + 18) * Math.PI / 180;
+        g.appendChild(el("circle", {
+          cx: x + Math.cos(b) * fr * 0.6, cy: y + Math.sin(b) * fr * 0.6,
+          r: fr * 0.5, fill: hsl(335, 58, 84)
+        }));
+      }
+      g.appendChild(el("circle", { cx: x, cy: y, r: fr * 0.34, fill: hsl(340, 55, 48) }));
+    }
+    return g;
+  }
+
+  const FILLERS = { eucalyptus, gypsophila, waxflower };
+
+  /* ---------------- arrangement ---------------- */
+  // every stem gathers at the tie point, and the blooms sit in a tight dome above it
+  const NECK = { x: 400, y: 700 };
+  const SPECS = [
+    // greenery and fillers first, so they sit behind and between the lilies
+    { kind: "eucalyptus", x: 178, y: 430, scale: 1.20, d: .40, sway: 8.5 },
+    { kind: "eucalyptus", x: 622, y: 430, scale: 1.20, d: .45, sway: 7.8 },
+    { kind: "eucalyptus", x: 262, y: 300, scale: 1.02, d: .50, sway: 9.0 },
+    { kind: "eucalyptus", x: 540, y: 292, scale: 1.02, d: .55, sway: 8.2 },
+    { kind: "eucalyptus", x: 400, y: 262, scale: 1.26, d: .60, sway: 9.2 },
+    { kind: "gypsophila", x: 300, y: 208, scale: 1.14, d: .64, sway: 6.6 },
+    { kind: "gypsophila", x: 506, y: 200, scale: 1.14, d: .68, sway: 7.2 },
+    { kind: "gypsophila", x: 176, y: 330, scale: 1.20, d: .72, sway: 7.9 },
+    { kind: "gypsophila", x: 628, y: 334, scale: 1.20, d: .76, sway: 6.8 },
+    { kind: "waxflower",  x: 236, y: 246, scale: 1.14, d: .80, sway: 8.0 },
+    { kind: "waxflower",  x: 568, y: 240, scale: 1.14, d: .84, sway: 6.9 },
+    { kind: "waxflower",  x: 404, y: 196, scale: 1.08, d: .88, sway: 7.4 },
+    { kind: "waxflower",  x: 170, y: 486, scale: 1.08, d: .92, sway: 8.1 },
+    { kind: "waxflower",  x: 632, y: 488, scale: 1.08, d: .96, sway: 7.5 },
+    // the lilies, back row to front row
+    { kind: "casablanca", x: 340, y: 272, size: 66, d: 1.02, sway: 8.3 },
+    { kind: "casablanca", x: 462, y: 264, size: 66, d: 1.08, sway: 7.1 },
+    { kind: "casablanca",  x: 236, y: 380, size: 58, d: 1.14, sway: 7.7 },
+    { kind: "casablanca",  x: 566, y: 388, size: 58, d: 1.20, sway: 6.8 },
+    { kind: "casablanca", x: 334, y: 372, size: 79, d: 1.26, sway: 7.6 },
+    { kind: "casablanca", x: 472, y: 366, size: 77, d: 1.32, sway: 8.4 },
+    { kind: "casablanca", x: 270, y: 472, size: 69, d: 1.38, sway: 6.4 },
+    { kind: "casablanca", x: 532, y: 476, size: 69, d: 1.44, sway: 6.8 },
+    { kind: "casablanca", x: 400, y: 480, size: 71, d: 1.50, sway: 6.2 }
+  ];
+
+  /* ---------------- back wrap: sheets fanning out behind the blooms ---------------- */
+  const back = el("g", { class: "wrap-back" });
+  back.appendChild(el("path", {   // pale tissue, peeking out at the top
+    d: "M 400 700 L 208 176 Q 400 64 592 176 Z",
+    fill: hsl(345, 55, 95), stroke: hsl(340, 30, 84), "stroke-width": 1.2
+  }));
+  back.appendChild(el("path", {   // left sheet
+    d: "M 400 700 L 104 318 Q 134 176 270 124 Z",
+    fill: hsl(340, 42, 85), stroke: hsl(340, 30, 72), "stroke-width": 1.4
+  }));
+  back.appendChild(el("path", {   // right sheet
+    d: "M 400 700 L 696 318 Q 666 176 530 124 Z",
+    fill: hsl(340, 42, 82), stroke: hsl(340, 30, 70), "stroke-width": 1.4
+  }));
+  [[176, 226], [624, 226]].forEach(([x, y]) => back.appendChild(el("path", {
+    d: `M 400 700 L ${x} ${y}`, stroke: hsl(340, 35, 76), "stroke-width": 1, opacity: .7
+  })));
+
+  /* ---------------- lily leaves fanning from the edges ---------------- */
+  const greens = el("g", { class: "greens" });
+  [
+    [196, 486, -152, 96], [604, 486, -28, 96],
+    [150, 392, -172, 84], [650, 392, -8, 84],
+    [296, 186, -118, 74], [504, 180, -62, 74]
+  ].forEach(([x, y, a, L]) => {
+    const leaf = el("g", { transform: `translate(${x} ${y}) rotate(${a})` });
+    leaf.appendChild(el("path", { d: petalPath(L, L * 0.13), fill: hsl(140, 32, 40) }));
+    leaf.appendChild(el("path", {
+      d: `M ${L * 0.08} 0 L ${L * 0.9} 0`, stroke: hsl(140, 30, 56), "stroke-width": 1
+    }));
+    greens.appendChild(leaf);
+  });
+
+  /* ---------------- front wrap: a cone folded across the stems ---------------- */
+  const paper = el("g", { class: "wrap-paper" });
+  paper.appendChild(el("path", {   // paper below the tie
+    d: "M 342 702 L 458 702 L 488 880 Q 400 900 312 880 Z",
+    fill: hsl(340, 40, 80), stroke: hsl(340, 30, 68), "stroke-width": 1.4
+  }));
+  paper.appendChild(el("path", {
+    d: "M 386 702 L 414 702 L 424 886 Q 400 892 376 886 Z",
+    fill: hsl(345, 50, 91), opacity: .8
+  }));
+  paper.appendChild(el("path", {   // main cone
+    d: "M 166 498 Q 400 604 634 498 L 458 704 L 342 704 Z",
+    fill: hsl(340, 42, 82), stroke: hsl(340, 30, 68), "stroke-width": 1.5
+  }));
+  paper.appendChild(el("path", {   // diagonal fold crossing over it
+    d: "M 166 498 Q 292 560 436 566 L 458 704 L 342 704 Z",
+    fill: hsl(342, 48, 88), stroke: hsl(340, 30, 74), "stroke-width": 1
+  }));
+  paper.appendChild(el("path", {
+    d: "M 166 498 Q 400 604 634 498",
+    fill: "none", stroke: hsl(340, 38, 72), "stroke-width": 2.5, "stroke-linecap": "round"
+  }));
+
+  const ribbon = el("g", { class: "ribbon" });
+  const tails = el("g", { class: "ribbon-tail" });
+  tails.appendChild(el("path", {
+    d: "M 392 712 Q 350 772 322 826 Q 344 812 362 800 Q 380 758 400 726 Z",
+    fill: hsl(345, 55, 60)
+  }));
+  tails.appendChild(el("path", {
+    d: "M 408 712 Q 452 770 484 820 Q 460 810 442 798 Q 422 758 400 726 Z",
+    fill: hsl(345, 50, 52)
+  }));
+  ribbon.appendChild(tails);
+  ribbon.appendChild(el("path", {
+    d: "M 334 690 Q 400 714 466 690 L 468 716 Q 400 742 332 716 Z",
+    fill: hsl(345, 56, 56)
+  }));
+  ribbon.appendChild(el("ellipse", {
+    cx: 362, cy: 704, rx: 34, ry: 21, fill: hsl(345, 60, 64), transform: "rotate(-16 362 704)"
+  }));
+  ribbon.appendChild(el("ellipse", {
+    cx: 438, cy: 704, rx: 34, ry: 21, fill: hsl(345, 60, 64), transform: "rotate(16 438 704)"
+  }));
+  ribbon.appendChild(el("ellipse", { cx: 400, cy: 706, rx: 13, ry: 12, fill: hsl(345, 62, 74) }));
+
+  /* ---------------- assemble ---------------- */
+  svg.appendChild(back);
+  svg.appendChild(greens);
+  const stemsLayer = el("g");
+  svg.appendChild(stemsLayer);
+
+  SPECS.forEach((s, i) => {
+    const sp = SPECIES[s.kind];
+    const g = el("g", { class: "flower stem-group" });
+    g.dataset.kind = s.kind;
+    g.style.setProperty("--d", s.d + "s");
+    g.style.setProperty("--sway", s.sway + "s");
+    g.style.transformOrigin = `${NECK.x}px ${NECK.y}px`;
+
+    const bend = (s.x - NECK.x) * 0.22;
+    const stem = el("path", {
+      class: "stem-path",
+      d: `M ${NECK.x} ${NECK.y + 40} Q ${NECK.x + bend} ${(NECK.y + s.y) / 2 + 30} ${s.x} ${s.y}`,
+      fill: "none",
+      stroke: hsl(140, 28, 36 + (i % 3) * 4),
+      "stroke-width": s.size ? 4.2 : 3,
+      "stroke-linecap": "round"
+    });
+    g.appendChild(stem);
+
+    const head = el("g", { class: "head", transform: `translate(${s.x} ${s.y})` });
+    head.style.transformOrigin = `${s.x}px ${s.y}px`;
+    head.style.setProperty("--d", s.d + "s");
+    head.appendChild(s.size ? lily(s.size, sp.look) : FILLERS[s.kind](s.scale));
+    g.appendChild(head);
+
+    stemsLayer.appendChild(g);
+
+    // measure after the node is in the document so getTotalLength works
+    const len = Math.ceil(stem.getTotalLength());
+    stem.style.setProperty("--len", len);
+  });
+
+  svg.appendChild(paper);
+  svg.appendChild(ribbon);
+
+  /* ---------------- legend + meaning, cross-linked to the arrangement ---------------- */
+  const legend = document.getElementById("legend");
+  const card = document.getElementById("meaning");
+  const mKicker = document.getElementById("m-kicker");
+  const mName = document.getElementById("m-name");
+  const mText = document.getElementById("m-text");
+  const DEFAULT = { kicker: mKicker.textContent, name: mName.textContent, text: mText.textContent };
+
+  const order = ["casablanca", "eucalyptus", "gypsophila", "waxflower"];
+  const counts = SPECS.reduce((m, s) => (m[s.kind] = (m[s.kind] || 0) + 1, m), {});
+  const flowers = [...svg.querySelectorAll(".flower")];
+  const buttons = [];
+
+  let selected = null;   // clicked / tapped
+  let hovered = null;    // pointer or keyboard focus preview
+  let shown;
+
+  const render = () => {
+    const kind = hovered || selected;
+    stage.classList.toggle("focused", !!kind);
+    flowers.forEach(f => f.classList.toggle("lit", f.dataset.kind === kind));
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.kind === selected)));
+
+    card.classList.toggle("has", !!kind);
+
+    if (kind === shown) return;
+    // on phones the card slides away when cleared, so keep its words while it leaves
+    if (!kind && narrow.matches) return;
+    shown = kind;
+    const sp = kind && SPECIES[kind];
+    mKicker.textContent = sp ? sp.words : DEFAULT.kicker;
+    mName.textContent = sp ? sp.common : DEFAULT.name;
+    mText.textContent = sp ? sp.meaning : DEFAULT.text;
+    card.classList.remove("swap");
+    void card.offsetWidth;
+    card.classList.add("swap");
+  };
+  const select = (kind) => { selected = selected === kind ? null : kind; render(); };
+
+  const narrow = matchMedia("(max-width: 999px)");
+  document.getElementById("m-close").addEventListener("click", (e) => {
+    e.stopPropagation();
+    selected = null; hovered = null;
+    render();
+  });
+
+  order.forEach(kind => {
+    const sp = SPECIES[kind];
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.className = "entry";
+    b.type = "button";
+    b.dataset.kind = kind;
+    b.innerHTML =
+      `<span><span class="latin"><span class="swatch" style="--sw:${sp.swatch}"></span>${sp.latin}</span>` +
+      `<span class="common">${sp.common}</span></span>` +
+      `<span class="count">${String(counts[kind]).padStart(2, "0")}</span>`;
+    b.addEventListener("mouseenter", () => { hovered = kind; render(); });
+    b.addEventListener("mouseleave", () => { hovered = null; render(); });
+    b.addEventListener("click", () => { hovered = null; select(kind); });
+    li.appendChild(b);
+    legend.appendChild(li);
+    buttons.push(b);
+  });
+  render();
+
+  /* ---------------- hover a bloom for its name, click for its meaning ---------------- */
+  flowers.forEach(f => {
+    f.addEventListener("mouseenter", (e) => {
+      const sp = SPECIES[f.dataset.kind];
+      hovered = f.dataset.kind;
+      render();
+      labelEl.textContent = sp.common;
+      labelEl.classList.add("on");
+      const r = stage.getBoundingClientRect();
+      labelEl.style.left = (e.clientX - r.left) + "px";
+      labelEl.style.top = (e.clientY - r.top) + "px";
+    });
+    f.addEventListener("mouseleave", () => {
+      hovered = null;
+      render();
+      labelEl.classList.remove("on");
+    });
+    f.addEventListener("click", () => select(f.dataset.kind));
+  });
+
+  /* ---------------- drifting petals ---------------- */
+  const PETAL_TINTS = [hsl(338, 68, 72), hsl(345, 60, 84), hsl(24, 85, 78), hsl(335, 55, 80), hsl(330, 40, 90)];
+  const field = document.getElementById("petals");
+
+  if (!reduced) {
+    for (let i = 0; i < 16; i++) {
+      const d = document.createElement("div");
+      d.className = "drift";
+      d.style.left = between(-2, 100) + "vw";
+      d.style.setProperty("--spin", between(360, 900) + "deg");
+      d.style.animationDuration = between(11, 22) + "s";
+      d.style.animationDelay = between(-14, 9) + "s";
+      const inner = document.createElement("i");
+      const size = between(7, 15);
+      inner.style.width = size + "px";
+      inner.style.height = size * between(.62, .84) + "px";
+      inner.style.background = PETAL_TINTS[Math.floor(rnd() * PETAL_TINTS.length)];
+      inner.style.opacity = between(.4, .8);
+      inner.style.animationDuration = between(4, 8) + "s";
+      d.appendChild(inner);
+      field.appendChild(d);
+    }
+  }
+
+  /* ---------------- click the bouquet, shake petals loose ---------------- */
+  stage.addEventListener("click", (e) => {
+    if (reduced) return;
+    for (let i = 0; i < 22; i++) {
+      const p = document.createElement("div");
+      p.className = "burst";
+      const size = between(6, 14);
+      p.style.width = size + "px";
+      p.style.height = size * .7 + "px";
+      p.style.background = PETAL_TINTS[Math.floor(rnd() * PETAL_TINTS.length)];
+      p.style.left = e.clientX + "px";
+      p.style.top = e.clientY + "px";
+      document.body.appendChild(p);
+      const angle = rnd() * Math.PI * 2;
+      const dist = between(60, 260);
+      p.animate([
+        { transform: "translate(-50%,-50%) rotate(0deg)", opacity: .95 },
+        {
+          transform: `translate(${Math.cos(angle) * dist - 20}px, ${Math.sin(angle) * dist * .5 + between(160, 340)}px) rotate(${between(-720, 720)}deg)`,
+          opacity: 0
+        }
+      ], { duration: between(1400, 2600), easing: "cubic-bezier(.2,.6,.4,1)" })
+        .onfinish = () => p.remove();
+    }
+  });
+})();
+</script>
+</body>
+</html>
